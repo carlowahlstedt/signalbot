@@ -55,9 +55,10 @@ class SignalAPI:
 
         try:
             uri = self._signal_api_uris.receive_ws_uri()
-            self.connection = websockets.connect(
-                uri, ping_interval=None, additional_headers=headers
-            )
+            # Rely on the websockets library's default keepalive pings to detect
+            # half-open connections so the receive loop raises and the bot's
+            # reconnect logic can kick in.
+            self.connection = websockets.connect(uri, additional_headers=headers)
             async with self.connection as websocket:
                 async for raw_message in websocket:
                     yield raw_message
